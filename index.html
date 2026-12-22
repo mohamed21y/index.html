@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fábrica de vídeos</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:34rem;margin:auto;padding:1rem;background:#eef0f7;color:#171a35}
+input,textarea,button{font:inherit;width:100%;box-sizing:border-box;padding:.7rem;margin:.4rem 0;border-radius:.5rem;border:1px solid #aab}
+button{background:#3d35d8;color:#fff;border:0;font-weight:700}
+section{background:#fff;padding:1rem;margin-top:1rem;border-radius:.5rem}
+pre{white-space:pre-wrap;font:inherit}
+</style>
+</head>
+<body>
+<h1>Fábrica de vídeos</h1>
+<input id="p" placeholder="Producto (ej.: botella térmica)">
+<textarea id="d" rows="4" placeholder="Datos reales, uno por línea (máximo 3)"></textarea>
+<button id="go">Crear escenas</button>
+<div id="out"></div>
+<script>
+const $ = id => document.getElementById(id);
+
+function bloque(titulo, texto) {
+  const s = document.createElement("section");
+  const h = document.createElement("h3");
+  const pre = document.createElement("pre");
+  const b = document.createElement("button");
+  h.textContent = titulo;
+  pre.textContent = texto;
+  b.textContent = "Copiar";
+  b.onclick = () => navigator.clipboard.writeText(texto)
+    .then(() => b.textContent = "Copiado");
+  s.append(h, pre, b);
+  $("out").append(s);
+}
+
+$("go").onclick = () => {
+  const p = $("p").value.trim();
+  const datos = $("d").value.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 3);
+  $("out").textContent = "";
+  if (!p) { $("out").textContent = "Escribe primero el producto."; return; }
+
+  const escenas = [
+    ["Gancho", "¿Conoces este producto? " + p + ".", "primer plano llamativo, la cámara se acerca"],
+    ...datos.map(d => ["Detalle", d + ".", "plano de detalle del producto"]),
+    ["Final", "Míralo en el carrito naranja.", "producto centrado, plano fijo"]
+  ];
+
+  escenas.forEach(([nombre, voz, plano], i) => bloque(
+    "Escena " + (i + 1) + ": " + nombre,
+    "Vídeo vertical 9:16 de 8 segundos con audio. Producto: " + p +
+    ". Plano: " + plano + ". Luz natural, sonido ambiente suave. " +
+    "Voz en español de España que dice exactamente: \"" + voz + "\""
+  ));
+  bloque("Descripción", p + " #tiktokshop #afiliado #publicidad");
+};
+</script>
+</body>
+</html>
